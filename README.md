@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # ChipTruth — Zynvora
 
 AI-based restoration of degraded grayscale semiconductor inspection images.
@@ -16,3 +17,7 @@ The final repository must run without internet access or model downloads.
 Input → degradation-aware restoration → denoising → super-resolution/detail recovery → consistency verification → restored output.
 
 > The trained checkpoint will be added after model training and validation.
+=======
+# Zynvora_ChipTruth
+ChipTruth — Evidence-Aware AI Restoration for Degraded Semiconductor Inspection Images
+>>>>>>> 357bca04decee09cf764ff98d964bea5df68dd2a
