@@ -1,0 +1,9 @@
+model:
+  channels: 48
+  residual_blocks: 8
+training:
+  batch_size: 8
+  learning_rate: 0.0002
+  epochs: 100
+paths:
+  checkpoint: models/chiptruth_baseline.pth
