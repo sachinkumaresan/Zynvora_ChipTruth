@@ -1,10 +1,20 @@
-.venv/
-__pycache__/
-*.pyc
-
 data/train/
 data/input/
 data/output/
-
-.DS_Store
+__pycache__/
+*.pyc
+.venv/
 *.log
+.DS_Store
+
+# Generated training data
+data/train_final/
+
+# Generated outputs
+data/output/*
+data/final_test_input/
+data/final_test_output/
+
+# Python cache
+__pycache__/
+*.pyc

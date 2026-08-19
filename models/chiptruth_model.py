@@ -7,9 +7,20 @@ class ResidualBlock(nn.Module):
         super().__init__()
 
         self.block = nn.Sequential(
-            nn.Conv2d(channels, channels, 3, padding=1),
+            nn.Conv2d(
+                channels,
+                channels,
+                kernel_size=3,
+                padding=1
+            ),
             nn.ReLU(inplace=True),
-            nn.Conv2d(channels, channels, 3, padding=1)
+
+            nn.Conv2d(
+                channels,
+                channels,
+                kernel_size=3,
+                padding=1
+            )
         )
 
     def forward(self, x):
@@ -17,13 +28,13 @@ class ResidualBlock(nn.Module):
 
 
 class ChipTruth(nn.Module):
-    """
-    ChipTruth
-    Evidence-Aware AI Restoration for Degraded
-    Semiconductor Inspection Images.
-    """
 
-    def __init__(self, in_channels=1, features=48, num_blocks=8):
+    def __init__(
+        self,
+        in_channels=1,
+        features=48,
+        num_blocks=8
+    ):
         super().__init__()
 
         # Feature extraction
@@ -34,21 +45,39 @@ class ChipTruth(nn.Module):
             padding=1
         )
 
-        # Restoration backbone
-        blocks = [
-            ResidualBlock(features)
-            for _ in range(num_blocks)
-        ]
+        # Deep restoration body
+        self.body = nn.Sequential(
+            *[
+                ResidualBlock(features)
+                for _ in range(num_blocks)
+            ]
+        )
 
-        self.body = nn.Sequential(*blocks)
-
-        # Feature refinement
         self.refine = nn.Sequential(
-            nn.Conv2d(features, features, 3, padding=1),
+            nn.Conv2d(
+                features,
+                features,
+                kernel_size=3,
+                padding=1
+            ),
             nn.ReLU(inplace=True)
         )
 
-        # Restored grayscale image
+        # 2x Super Resolution
+        self.upscale = nn.Sequential(
+            nn.Conv2d(
+                features,
+                features * 4,
+                kernel_size=3,
+                padding=1
+            ),
+
+            nn.PixelShuffle(2),
+
+            nn.ReLU(inplace=True)
+        )
+
+        # Final restored grayscale image
         self.restore_head = nn.Conv2d(
             features,
             1,
@@ -58,58 +87,73 @@ class ChipTruth(nn.Module):
 
         # Evidence / confidence map
         self.evidence_head = nn.Sequential(
-            nn.Conv2d(features, 16, 3, padding=1),
+            nn.Conv2d(
+                features,
+                16,
+                kernel_size=3,
+                padding=1
+            ),
+
             nn.ReLU(inplace=True),
-            nn.Conv2d(16, 1, 3, padding=1),
+
+            nn.Conv2d(
+                16,
+                1,
+                kernel_size=3,
+                padding=1
+            ),
+
             nn.Sigmoid()
         )
 
     def forward(self, x):
+
+        # Feature extraction
         features = self.head(x)
 
+        # Residual restoration
         residual = self.body(features)
 
         features = features + residual
 
+        # Refinement
         features = self.refine(features)
 
-        # Residual restoration
-        restoration = self.restore_head(features)
+        # --------------------------------------------------
+        # Always perform 2x super-resolution
+        #
+        # 128x128  -> 256x256
+        # 256x256  -> 512x512
+        # --------------------------------------------------
 
-        restored = x + restoration
+        up_features = self.upscale(features)
 
-        # Keep image values between 0 and 1
-        restored = torch.clamp(restored, 0.0, 1.0)
+        restored = self.restore_head(
+            up_features
+        )
 
-        # Evidence/confidence map
-        evidence = self.evidence_head(features)
+        evidence = self.evidence_head(
+            up_features
+        )
+
+        restored = torch.clamp(
+            restored,
+            0.0,
+            1.0
+        )
+
+        evidence = torch.clamp(
+            evidence,
+            0.0,
+            1.0
+        )
 
         return restored, evidence
 
 
 def build_model():
-    """
-    Create ChipTruth model.
-    """
     return ChipTruth(
         in_channels=1,
         features=48,
         num_blocks=8
-    )
-
-
-if __name__ == "__main__":
-    model = build_model()
-
-    dummy = torch.rand(1, 1, 256, 256)
-
-    restored, evidence = model(dummy)
-
-    print("ChipTruth model test successful")
-    print("Input shape:     ", dummy.shape)
-    print("Restored shape:  ", restored.shape)
-    print("Evidence shape:  ", evidence.shape)
-    print(
-        "Parameters:      ",
-        sum(p.numel() for p in model.parameters())
     )

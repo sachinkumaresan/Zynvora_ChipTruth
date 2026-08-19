@@ -1,7 +1,5 @@
 numpy
 opencv-python
-PyYAML
-torch
-torchvision
-tqdm
+Pillow
 scikit-image
+torch
