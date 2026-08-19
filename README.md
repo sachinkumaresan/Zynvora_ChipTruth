@@ -1,10 +1,10 @@
-# ChipTruth 🔬
+# ChipTruth
 
 ### Evidence-Aware AI for Semiconductor Image Restoration
 
 ChipTruth is an AI-based semiconductor image restoration system designed to recover useful visual details from degraded inspection images affected by noise and reduced spatial resolution.
 
-## 🎯 Problem
+## Problem
 
 Semiconductor inspection images can suffer from:
 
@@ -15,7 +15,7 @@ Semiconductor inspection images can suffer from:
 
 These degradations can hide critical manufacturing details.
 
-## 💡 Our Solution
+## Our Solution
 
 ChipTruth follows an evidence-aware restoration pipeline:
 
@@ -33,7 +33,7 @@ Re-degradation Consistency Check
         ↓
 Restored Image + Confidence Map
 
-## 🚀 Key Features
+## Key Features
 
 - Lightweight CNN-based restoration
 - Noise-aware image processing
@@ -43,7 +43,7 @@ Restored Image + Confidence Map
 - Fast inference design
 - OOD-oriented degradation augmentation
 
-## 🧠 Model
+## Model
 
 The current model uses a residual restoration architecture with an additional confidence/evidence prediction head.
 
@@ -54,7 +54,7 @@ Output:
 - Restored image
 - Evidence / confidence map
 
-## 📊 Evaluation
+## Evaluation
 
 We evaluate the restoration quality using:
 
@@ -74,7 +74,7 @@ We evaluate the restoration quality using:
 - OpenCV
 - CNN / Residual Learning
 
-## 📁 Project Structure
+## Project Structure
 
 ```text
 ChipTruth/
